@@ -1,5 +1,6 @@
 import { FormEvent, useState } from 'react';
-import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, FileDown, Lock, Mail } from 'lucide-react';
+import { downloadClientSummaryDocx } from '../utils/downloadClientSummary';
 
 interface LoginScreenProps {
   defaultEmail: string;
@@ -149,8 +150,18 @@ export function LoginScreen({ defaultEmail, onLogin, onExploreDemo }: LoginScree
             </div>
           </form>
 
-          <div className="pt-4 border-t border-slate-100 text-center text-[11px] text-slate-500">
-            Demo workspace · No live credentials or backend required
+          <div className="pt-4 border-t border-slate-100 flex flex-col items-center gap-2 text-center">
+            <span className="text-[11px] text-slate-500">
+              Demo workspace · No live credentials or backend required
+            </span>
+            <button
+              type="button"
+              onClick={() => void downloadClientSummaryDocx()}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-teal-700 hover:text-teal-800 hover:underline transition-colors"
+            >
+              <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Download Client Summary (.docx)</span>
+            </button>
           </div>
         </div>
       </div>
