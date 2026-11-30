@@ -82,7 +82,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex bg-[#F3F6FB] text-slate-900">
       <Sidebar
         activeView={activeView}
         onSelectView={(view) => handleNavigate(view)}
@@ -99,7 +99,7 @@ export default function App() {
           onOpenNewInvoice={() => setNewInvoiceOpen(true)}
         />
 
-        <main className="flex-1 px-4 sm:px-8 py-6 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 px-4 sm:px-8 py-7 max-w-[1440px] w-full mx-auto">
           {activeView === 'dashboard' && (
             <DashboardScreen
               metrics={metrics}
@@ -196,14 +196,14 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-3 px-4 py-3 bg-slate-900 text-white text-xs font-medium rounded-lg shadow-lg border border-slate-700"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-3 px-4 py-3 bg-[#1C2942] text-white text-xs font-medium rounded-xl shadow-lg border border-[#314366]"
         >
-          <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" aria-hidden="true" />
+          <CheckCircle2 className="h-4 w-4 text-teal-400 shrink-0" aria-hidden="true" />
           <span>{toastMessage}</span>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
-            className="text-slate-400 hover:text-white ml-1"
+            className="text-slate-300 hover:text-white ml-1"
             aria-label="Dismiss notification"
           >
             <X className="h-3.5 w-3.5" />

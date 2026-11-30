@@ -36,12 +36,12 @@ export function SettingsScreen({
   return (
     <div className="space-y-6 max-w-4xl">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-slate-200/80">
         <div>
-          <h2 className="text-xl font-semibold text-slate-900 tracking-tight">
+          <h2 className="text-2xl font-semibold text-[#1C2942] tracking-tight">
             Workspace Settings
           </h2>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <p className="text-sm text-slate-500 mt-1">
             Configure your business profile, currency formatting, and reminder schedule defaults.
           </p>
         </div>
@@ -305,7 +305,7 @@ export function SettingsScreen({
 
           <button
             type="submit"
-            className="px-5 py-2.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap"
+            className="px-5 py-2.5 text-xs font-semibold text-white bg-[#1C2942] hover:bg-[#253759] rounded-lg transition-colors whitespace-nowrap"
           >
             Save Preferences
           </button>

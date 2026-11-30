@@ -193,16 +193,16 @@ export function InvoiceDrawer({
               <button
                 type="button"
                 onClick={() => onSendReminder(invoice.id, defaultTone)}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-violet-700 bg-violet-50 border border-violet-200 hover:bg-violet-100/80 rounded-lg transition-colors whitespace-nowrap"
               >
-                <Mail className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                <Mail className="h-3.5 w-3.5 text-violet-600" aria-hidden="true" />
                 <span>Send {invoice.status === 'overdue' ? 'Overdue' : 'Friendly'} Reminder</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onUpdateStatus(invoice.id, 'paid')}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors whitespace-nowrap"
               >
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Mark as Paid</span>

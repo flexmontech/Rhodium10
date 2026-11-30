@@ -94,25 +94,25 @@ export function InvoicesScreen({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-slate-200/80">
         <div>
-          <h2 className="text-xl font-semibold text-slate-900 tracking-tight">Invoices Ledger</h2>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Track issued invoices, monitor overdue accounts, and settle payments.
+          <h2 className="text-2xl font-semibold text-[#1C2942] tracking-tight">Invoices Ledger</h2>
+          <p className="text-sm text-slate-500 mt-1">
+            Track issued invoices, monitor overdue accounts, and settle outstanding balances.
           </p>
         </div>
-        <div className="text-xs text-slate-600 font-mono tabular-nums">
+        <div className="text-xs text-slate-600 font-mono tabular-nums bg-white px-3.5 py-2 rounded-lg border border-slate-200/90 shadow-2xs self-start sm:self-auto">
           Showing {filteredInvoices.length} {filteredInvoices.length === 1 ? 'record' : 'records'} ·{' '}
-          <span className="font-semibold text-slate-900">
+          <span className="font-semibold text-[#1C2942]">
             {formatCurrency(filteredTotal, currency)}
           </span>
         </div>
       </div>
 
       {/* Filter & Search Toolbar */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         {/* Segmented Status Filter */}
-        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
+        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl overflow-x-auto">
           {(
             [
               { id: 'all', label: `All (${counts.all})` },
@@ -125,9 +125,9 @@ export function InvoicesScreen({
               key={tab.id}
               type="button"
               onClick={() => setStatusFilter(tab.id)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-all duration-150 whitespace-nowrap shrink-0 ${
                 statusFilter === tab.id
-                  ? 'bg-white text-slate-900 shadow-xs'
+                  ? 'bg-[#1C2942] text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -149,7 +149,7 @@ export function InvoicesScreen({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search invoice #, customer, reference..."
               aria-label="Search invoices"
-              className="w-full h-9 pl-9 pr-3 text-xs bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+              className="w-full h-9 pl-9 pr-3 text-xs bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
             />
           </div>
 
@@ -161,7 +161,7 @@ export function InvoicesScreen({
               id="invoice-sort"
               value={sortBy}
               onChange={(e) => toggleSort(e.target.value as SortField)}
-              className="h-9 px-2.5 text-xs bg-white border border-slate-300 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+              className="h-9 px-2.5 text-xs bg-white border border-slate-300 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
             >
               <option value="dueDate">Due Date</option>
               <option value="amount">Amount</option>
@@ -181,12 +181,12 @@ export function InvoicesScreen({
       </div>
 
       {/* Invoices Table */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="bg-white border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
         {filteredInvoices.length === 0 ? (
           <div className="py-14 px-6 text-center">
-            <p className="text-sm font-medium text-slate-900">No matching invoices found</p>
+            <p className="text-sm font-semibold text-[#1C2942]">No matching invoices found</p>
             <p className="text-xs text-slate-500 mt-1">
-              Adjust your search terms or status filter, or create a new invoice.
+              Adjust your search terms or status filter, or issue a new invoice.
             </p>
             <div className="mt-4 flex items-center justify-center gap-3">
               <button
@@ -202,7 +202,7 @@ export function InvoicesScreen({
               <button
                 type="button"
                 onClick={onOpenNewInvoice}
-                className="px-4 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+                className="px-4 py-2 text-xs font-medium text-white bg-[#1C2942] hover:bg-[#253759] rounded-lg transition-colors"
               >
                 New Invoice
               </button>
@@ -212,14 +212,14 @@ export function InvoicesScreen({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50/90 border-b border-slate-200 text-[11px] font-semibold text-slate-500 tracking-wide">
-                  <th className="py-3 px-5 whitespace-nowrap">Invoice #</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Customer</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Issue Date</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Due Date</th>
-                  <th className="py-3 px-4 whitespace-nowrap text-right">Amount</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Status</th>
-                  <th className="py-3 px-5 whitespace-nowrap text-right">Actions</th>
+                <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 tracking-wide">
+                  <th className="py-3.5 px-5 whitespace-nowrap">Invoice #</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap">Customer &amp; Reference</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap">Issue Date</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap">Due Date</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap text-right">Amount</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap">Status</th>
+                  <th className="py-3.5 px-5 whitespace-nowrap text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
@@ -231,33 +231,33 @@ export function InvoicesScreen({
                     <tr
                       key={inv.id}
                       onClick={() => onSelectInvoice(inv)}
-                      className="hover:bg-slate-50/80 transition-colors cursor-pointer group"
+                      className="hover:bg-slate-50/90 transition-colors duration-150 cursor-pointer group"
                     >
-                      <td className="py-3.5 px-5 font-mono text-xs font-semibold text-blue-700 group-hover:underline whitespace-nowrap tabular-nums">
+                      <td className="py-4 px-5 font-mono text-xs font-semibold text-[#1C2942] group-hover:text-teal-700 whitespace-nowrap tabular-nums">
                         {inv.invoiceNumber}
                       </td>
-                      <td className="py-3.5 px-4 min-w-[200px]">
-                        <div className="font-medium text-slate-900 text-sm">
+                      <td className="py-4 px-4 min-w-[220px]">
+                        <div className="font-semibold text-slate-900 text-sm">
                           {customer?.businessName ?? 'Customer'}
                         </div>
-                        <div className="text-xs text-slate-500 truncate max-w-[260px]">
+                        <div className="text-xs text-slate-500 truncate max-w-[280px] mt-0.5">
                           {inv.reference}
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-xs text-slate-600 whitespace-nowrap tabular-nums">
+                      <td className="py-4 px-4 font-mono text-xs text-slate-600 whitespace-nowrap tabular-nums">
                         {formatDate(inv.issueDate, dateFormat)}
                       </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        <div className="font-mono text-xs text-slate-900 tabular-nums">
+                      <td className="py-4 px-4 whitespace-nowrap">
+                        <div className="font-mono text-xs font-medium text-slate-900 tabular-nums">
                           {formatDate(inv.dueDate, dateFormat)}
                         </div>
                         <div
                           className={`text-[11px] mt-0.5 ${
                             inv.status === 'overdue'
-                              ? 'text-red-600 font-medium'
+                              ? 'text-rose-600 font-medium'
                               : inv.status === 'paid'
                                 ? 'text-slate-400'
-                                : 'text-slate-500'
+                                : 'text-amber-700'
                           }`}
                         >
                           {inv.status === 'paid' && inv.paidDate
@@ -265,14 +265,14 @@ export function InvoicesScreen({
                             : dueNote}
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 text-right font-mono text-sm font-semibold text-slate-900 whitespace-nowrap tabular-nums">
+                      <td className="py-4 px-4 text-right font-mono text-sm font-semibold text-[#1C2942] whitespace-nowrap tabular-nums">
                         {formatCurrency(inv.amount, currency)}
                       </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap">
+                      <td className="py-4 px-4 whitespace-nowrap">
                         <InvoiceStatusText status={inv.status} />
                       </td>
                       <td
-                        className="py-3.5 px-5 text-right whitespace-nowrap"
+                        className="py-4 px-5 text-right whitespace-nowrap"
                         onClick={(e) => e.stopPropagation()}
                       >
                         {inv.status !== 'paid' ? (
@@ -285,7 +285,7 @@ export function InvoicesScreen({
                                   inv.status === 'overdue' ? 'overdue' : 'friendly'
                                 )
                               }
-                              className="px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:border-blue-300 hover:text-blue-700 rounded-md transition-colors inline-flex items-center gap-1"
+                              className="px-2.5 py-1.5 text-xs font-medium text-violet-700 bg-violet-50/70 border border-violet-200/80 hover:bg-violet-100/80 rounded-lg transition-colors inline-flex items-center gap-1"
                             >
                               <Mail className="h-3 w-3" aria-hidden="true" />
                               <span>Chase</span>
@@ -293,7 +293,7 @@ export function InvoicesScreen({
                             <button
                               type="button"
                               onClick={() => onMarkPaid(inv.id)}
-                              className="px-2.5 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50/60 border border-emerald-200 hover:bg-emerald-100/70 rounded-md transition-colors inline-flex items-center gap-1"
+                              className="px-2.5 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50/80 border border-emerald-200/80 hover:bg-emerald-100/80 rounded-lg transition-colors inline-flex items-center gap-1"
                             >
                               <Check className="h-3 w-3" aria-hidden="true" />
                               <span>Mark Paid</span>
@@ -303,7 +303,7 @@ export function InvoicesScreen({
                           <button
                             type="button"
                             onClick={() => onSelectInvoice(inv)}
-                            className="px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 rounded-md transition-colors"
+                            className="px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-[#1C2942] hover:bg-slate-100 rounded-lg transition-colors"
                           >
                             View Receipt
                           </button>
