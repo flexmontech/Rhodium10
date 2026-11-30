@@ -1,6 +1,8 @@
 {
   "name": "RHODIUM10",
-  "description": "Invoice-chasing and receivables management platform for small businesses.",
+  "description": "Intelligent Invoice | Receivables Management| Streamlining Auto Cash Flow.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

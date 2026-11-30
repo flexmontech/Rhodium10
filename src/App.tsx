@@ -7,6 +7,7 @@ import { NewInvoiceModal } from './components/modals/NewInvoiceModal';
 import { CustomersScreen } from './screens/CustomersScreen';
 import { DashboardScreen } from './screens/DashboardScreen';
 import { InvoicesScreen } from './screens/InvoicesScreen';
+import { LoginScreen } from './screens/LoginScreen';
 import { RemindersScreen } from './screens/RemindersScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { useReceivablesWorkspace } from './services/receivablesStore';
@@ -26,6 +27,7 @@ export default function App() {
     resetWorkspace,
   } = useReceivablesWorkspace();
 
+  const [isDemoSignedIn, setIsDemoSignedIn] = useState(false);
   const [activeView, setActiveView] = useState<NavView>('dashboard');
   const [invoiceInitialFilter, setInvoiceInitialFilter] = useState<InvoiceStatus | 'all'>('all');
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null);
@@ -81,6 +83,31 @@ export default function App() {
     }
   };
 
+  const handleLogout = () => {
+    setSelectedInvoiceId(null);
+    setNewInvoiceOpen(false);
+    setMobileMenuOpen(false);
+    setToastMessage(null);
+    setActiveView('dashboard');
+    setIsDemoSignedIn(false);
+  };
+
+  if (!isDemoSignedIn) {
+    return (
+      <LoginScreen
+        defaultEmail={state.profile.billingEmail}
+        onLogin={() => {
+          setActiveView('dashboard');
+          setIsDemoSignedIn(true);
+        }}
+        onExploreDemo={() => {
+          setActiveView('dashboard');
+          setIsDemoSignedIn(true);
+        }}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen flex bg-[#F3F6FB] text-slate-900">
       <Sidebar
@@ -90,6 +117,7 @@ export default function App() {
         overdueCount={metrics.overdueCount}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
+        onLogout={handleLogout}
       />
 
       <div className="flex-1 flex flex-col min-w-0">

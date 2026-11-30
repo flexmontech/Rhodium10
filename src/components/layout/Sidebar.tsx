@@ -3,6 +3,7 @@ import {
   Building2,
   FileText,
   LayoutDashboard,
+  LogOut,
   Settings,
   X,
 } from 'lucide-react';
@@ -16,6 +17,7 @@ interface SidebarProps {
   overdueCount: number;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  onLogout: () => void;
 }
 
 const NAV_ITEMS: Array<{
@@ -37,6 +39,7 @@ export function Sidebar({
   overdueCount,
   mobileOpen,
   onCloseMobile,
+  onLogout,
 }: SidebarProps) {
   const content = (
     <aside className="flex flex-col h-full w-64 bg-[#1C2942] text-slate-100 border-r border-[#2B3B5B] select-none">
@@ -50,25 +53,11 @@ export function Sidebar({
           }}
           className="flex items-center gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 rounded-md group"
         >
-          <svg
-            width="28"
-            height="28"
-            viewBox="0 0 28 28"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-            className="shrink-0 transition-transform duration-200 group-hover:scale-105"
-          >
-            <rect width="28" height="28" rx="7" fill="#14B8A6" />
-            <path
-              d="M8.5 19.5V8.5H14.5C16.7091 8.5 18.5 10.2909 18.5 12.5C18.5 14.7091 16.7091 16.5 14.5 16.5H11.5M14.5 16.5L18.5 19.5"
-              stroke="#0F172A"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <circle cx="20.5" cy="9.5" r="1.5" fill="#F0FDFA" />
-          </svg>
+          <img
+            src="/favicon.ico"
+            alt="RHODIUM10 emblem"
+            className="h-8 w-8 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
+          />
           <span className="font-display text-[17px] font-bold tracking-tight text-white whitespace-nowrap shrink-0">
             RHODIUM10
           </span>
@@ -133,8 +122,8 @@ export function Sidebar({
         })}
       </nav>
 
-      {/* Workspace Business Footer */}
-      <div className="p-3.5 border-t border-[#2B3B5B]">
+      {/* Workspace Business Footer & Logout */}
+      <div className="p-3.5 border-t border-[#2B3B5B] space-y-2">
         <button
           type="button"
           onClick={() => {
@@ -154,6 +143,18 @@ export function Sidebar({
               {profile.currency} · {profile.defaultPaymentTerms}
             </div>
           </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            onCloseMobile();
+            onLogout();
+          }}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-[#243350] border border-transparent hover:border-[#314366] transition-colors"
+        >
+          <LogOut className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+          <span>Log Out</span>
         </button>
       </div>
     </aside>
