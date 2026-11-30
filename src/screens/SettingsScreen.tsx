@@ -1,12 +1,11 @@
 import { FormEvent, useEffect, useState } from 'react';
-import { Check, FileDown, RotateCcw } from 'lucide-react';
+import { Check, RotateCcw } from 'lucide-react';
 import {
   BusinessProfile,
   CurrencyCode,
   DateFormatStyle,
   PaymentTerms,
 } from '../types/domain';
-import { downloadClientSummaryDocx } from '../utils/downloadClientSummary';
 import { CURRENCY_OPTIONS } from '../utils/formatters';
 
 interface SettingsScreenProps {
@@ -47,25 +46,14 @@ export function SettingsScreen({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={() => void downloadClientSummaryDocx()}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-teal-900 bg-teal-50/80 border border-teal-200 hover:bg-teal-100/80 rounded-lg transition-colors whitespace-nowrap"
-          >
-            <FileDown className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-            <span>Client Summary (.docx)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onResetDemoData}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
-          >
-            <RotateCcw className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-            <span>Reset Demo Data</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onResetDemoData}
+          className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors self-start sm:self-auto whitespace-nowrap"
+        >
+          <RotateCcw className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+          <span>Reset Demo Data</span>
+        </button>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">

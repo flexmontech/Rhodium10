@@ -100,10 +100,6 @@ export default function App() {
           setActiveView('dashboard');
           setIsDemoSignedIn(true);
         }}
-        onExploreDemo={() => {
-          setActiveView('dashboard');
-          setIsDemoSignedIn(true);
-        }}
       />
     );
   }

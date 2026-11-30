@@ -1,14 +1,12 @@
 import { FormEvent, useState } from 'react';
-import { ArrowRight, Eye, EyeOff, FileDown, Lock, Mail } from 'lucide-react';
-import { downloadClientSummaryDocx } from '../utils/downloadClientSummary';
+import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 
 interface LoginScreenProps {
   defaultEmail: string;
   onLogin: (email: string) => void;
-  onExploreDemo: () => void;
 }
 
-export function LoginScreen({ defaultEmail, onLogin, onExploreDemo }: LoginScreenProps) {
+export function LoginScreen({ defaultEmail, onLogin }: LoginScreenProps) {
   const [email, setEmail] = useState(defaultEmail);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -17,7 +15,7 @@ export function LoginScreen({ defaultEmail, onLogin, onExploreDemo }: LoginScree
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password.trim()) {
-      setError('Enter your email and password, or use Explore Demo Workspace.');
+      setError('Please enter both an email address and a password.');
       return;
     }
     setError(null);
@@ -131,7 +129,7 @@ export function LoginScreen({ defaultEmail, onLogin, onExploreDemo }: LoginScree
               </div>
             </div>
 
-            <div className="pt-1 space-y-2.5">
+            <div className="pt-1">
               <button
                 type="submit"
                 className="w-full h-10 inline-flex items-center justify-center gap-2 px-4 text-xs font-semibold text-white bg-[#1C2942] hover:bg-[#253759] active:bg-[#162035] rounded-lg transition-colors shadow-xs"
@@ -139,29 +137,11 @@ export function LoginScreen({ defaultEmail, onLogin, onExploreDemo }: LoginScree
                 <span>Sign In</span>
                 <ArrowRight className="h-3.5 w-3.5 text-teal-300" aria-hidden="true" />
               </button>
-
-              <button
-                type="button"
-                onClick={onExploreDemo}
-                className="w-full h-10 inline-flex items-center justify-center gap-2 px-4 text-xs font-semibold text-teal-900 bg-teal-50/80 hover:bg-teal-100/80 border border-teal-200 rounded-lg transition-colors"
-              >
-                <span>Explore Demo Workspace</span>
-              </button>
             </div>
           </form>
 
-          <div className="pt-4 border-t border-slate-100 flex flex-col items-center gap-2 text-center">
-            <span className="text-[11px] text-slate-500">
-              Demo workspace · No live credentials or backend required
-            </span>
-            <button
-              type="button"
-              onClick={() => void downloadClientSummaryDocx()}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-teal-700 hover:text-teal-800 hover:underline transition-colors"
-            >
-              <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Download Client Summary (.docx)</span>
-            </button>
+          <div className="pt-4 border-t border-slate-100 text-center text-[11px] text-slate-500">
+            Demo workspace · Enter any password to sign in
           </div>
         </div>
       </div>
