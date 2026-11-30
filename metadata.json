@@ -1,0 +1,6 @@
+{
+  "name": "RHODIUM10",
+  "description": "Invoice-chasing and receivables management platform for small businesses.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
