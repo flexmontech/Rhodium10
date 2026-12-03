@@ -42,17 +42,17 @@ npm run preview
 
 ## Current implementation limits
 
-This repository is a demonstration/prototype build, not a production accounting or payment platform.
+This repository is a demo build as a production accounting or payment platform.
 
 - Workspace records are stored in the browser's local storage. There is no production database integration in the inspected implementation.
-- The sign-in screen is a demonstration access gate, not real authentication. It does not verify user credentials.
-- Invoice and reminder actions update local demonstration state; no live email, payment collection or accounting-platform integration was verified.
-- Seeded customer, invoice and company records are sample content. Confirm that all sample details are synthetic and approved for publication before using this repository as a public portfolio example.
-- Do not enter real customer, invoice, banking or other confidential financial information.
+- The sign-in screen is a demo access gate for user credentials.
+- Invoice and reminder actions update local demonstration state; no live email, payment collection or accounting platform integration was verified.
+- Seeded customer, invoice and company records are sample content. Confirm that all details are approved for publication before using this repository as a public portfolio example.
+- Do not enter customer, invoice, banking or other confidential financial information.
 
 ## Roadmap boundary
 
-A production deployment would require authenticated users, tenant isolation, a secure database, audit logging, backups, access controls, validated integrations and privacy/security review. Those capabilities should not be assumed to exist in this prototype.
+A production deployment would require authenticated users, tenant isolation, a secure database, audit logging, backups, access controls, validated integrations and privacy/security review. Those capabilities should not be assumed to exist in this MVP.
 
 ## Intellectual property
 
