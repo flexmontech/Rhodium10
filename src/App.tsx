@@ -4,6 +4,7 @@ import { Sidebar } from './components/layout/Sidebar';
 import { TopBar } from './components/layout/TopBar';
 import { InvoiceDrawer } from './components/modals/InvoiceDrawer';
 import { NewInvoiceModal } from './components/modals/NewInvoiceModal';
+import { AssistantWidget } from './components/common/AssistantWidget';
 import {
   PendingEmailDraft,
   SendEmailConfirmModal,
@@ -425,6 +426,14 @@ export default function App() {
             );
           });
         }}
+      />
+
+      {/* Floating AI / Rule-based Assistant Chatbot */}
+      <AssistantWidget
+        onNavigateToReminders={() => handleNavigate('reminders')}
+        onNavigateToInvoices={() => handleNavigate('invoices', 'all')}
+        onNavigateToSettings={() => handleNavigate('settings')}
+        onOpenNewInvoice={() => setNewInvoiceOpen(true)}
       />
 
       {/* Feedback Toast */}
