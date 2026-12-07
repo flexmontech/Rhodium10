@@ -177,7 +177,7 @@ export function LoginScreen({
         {/* HERO & WORKSPACE SIGN-IN SECTION */}
         <section
           id="overview"
-          className="border-b border-slate-300/80 bg-gradient-to-b from-[#F5F8FC] via-[#EDF1F6] to-[#E6ECF3]"
+          className="border-b border-slate-300/80 bg-gradient-to-b from-[#E2E8F0] via-[#CBD5E1] to-[#BAC7D5]"
         >
           <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-10 lg:py-14">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
@@ -442,7 +442,7 @@ export function LoginScreen({
         </section>
 
         {/* CAPABILITIES SHOWCASE WITH REAL-LIFE B2B PHOTOGRAPHY */}
-        <section id="capabilities" className="py-16 lg:py-20 bg-[#EDF1F6] border-b border-slate-300/80">
+        <section id="capabilities" className="py-16 lg:py-20 bg-[#CBD5E1] border-b border-slate-300/80">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-8 space-y-10">
             <div className="max-w-2xl space-y-2.5">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-teal-700">
@@ -642,7 +642,7 @@ export function LoginScreen({
         </section>
 
         {/* CLIENT PROOF & METRICS SECTION */}
-        <section id="proof" className="py-16 lg:py-20 bg-[#EDF1F6]">
+        <section id="proof" className="py-16 lg:py-20 bg-[#CBD5E1]">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-8">
             <div className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-xs">
               {/* Portrait Column */}
@@ -705,7 +705,7 @@ export function LoginScreen({
         </section>
 
         {/* BOTTOM CONVERSION CALLOUT */}
-        <section className="pb-16 bg-[#EDF1F6]">
+        <section className="pb-16 bg-[#CBD5E1]">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-8">
             <div className="bg-white border border-slate-200/90 rounded-2xl px-7 py-8 sm:px-10 sm:py-10 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xs">
               <div className="space-y-1.5 max-w-xl">

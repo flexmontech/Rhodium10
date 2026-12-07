@@ -283,7 +283,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#EDF1F6] text-slate-900">
+    <div className="min-h-screen flex bg-[#CBD5E1] text-slate-900">
       <Sidebar
         activeView={activeView}
         onSelectView={(view) => handleNavigate(view)}
