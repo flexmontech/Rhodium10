@@ -83,3 +83,29 @@ export function getInitials(name: string): string {
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 }
+
+export function getPaymentTermsDays(
+  terms: 'Due on Receipt' | 'Net 14' | 'Net 30' | 'Net 45'
+): number {
+  if (terms === 'Due on Receipt') return 0;
+  if (terms === 'Net 14') return 14;
+  if (terms === 'Net 45') return 45;
+  return 30;
+}
+
+export function addDaysToIso(isoDate: string, days: number): string {
+  const date = new Date(`${isoDate.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return isoDate;
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+export function formatReminderText(
+  text: string,
+  amount: number,
+  currency: CurrencyCode
+): string {
+  if (currency === 'USD') return text;
+  const formatted = formatCurrency(amount, currency);
+  return text.replace(/\$[\d,]+(?:\.\d{2})?/g, formatted);
+}

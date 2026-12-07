@@ -1,6 +1,6 @@
 {
   "name": "RHODIUM10",
-  "description": "Intelligent Invoice | Receivables Management| Streamlining Auto Cash Flow.",
+  "description": "Intelligent Invoice | Receivables Management | Streamlining Auto Cash Flow.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

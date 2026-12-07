@@ -9,7 +9,7 @@ import {
   ReminderEvent,
   ReminderTone,
 } from '../types/domain';
-import { formatCurrency, formatDate } from '../utils/formatters';
+import { formatCurrency, formatDate, formatReminderText } from '../utils/formatters';
 
 interface RemindersScreenProps {
   reminders: ReminderEvent[];
@@ -17,6 +17,8 @@ interface RemindersScreenProps {
   profile: BusinessProfile;
   currency: CurrencyCode;
   dateFormat: DateFormatStyle;
+  gmailConnectedEmail: string | null;
+  onConnectGmail: () => Promise<void>;
   onSendReminder: (invoiceId: string, tone: ReminderTone, existingReminderId?: string) => void;
   onSelectInvoice: (invoice: Invoice) => void;
 }
@@ -27,11 +29,15 @@ export function RemindersScreen({
   profile,
   currency,
   dateFormat,
+  gmailConnectedEmail,
+  onConnectGmail,
   onSendReminder,
   onSelectInvoice,
 }: RemindersScreenProps) {
   const [toneFilter, setToneFilter] = useState<ReminderTone | 'all'>('all');
   const [selectedReminderId, setSelectedReminderId] = useState<string>(reminders[0]?.id ?? '');
+  const [gmailConnecting, setGmailConnecting] = useState(false);
+  const [gmailError, setGmailError] = useState<string | null>(null);
 
   const counts = useMemo(() => {
     return {
@@ -67,11 +73,48 @@ export function RemindersScreen({
             Track friendly, overdue, and final follow-up sequences across open receivables.
           </p>
         </div>
-        <div className="text-xs text-slate-600 font-mono tabular-nums bg-white px-3.5 py-2 rounded-lg border border-slate-200/90 shadow-2xs self-start sm:self-auto">
-          Cadence: Day +{profile.friendlyReminderDays} · Day +{profile.overdueReminderDays} · Day +
-          {profile.finalReminderDays}
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          <div className="text-xs text-slate-600 font-mono tabular-nums bg-white px-3.5 py-2 rounded-lg border border-slate-200/90 shadow-2xs">
+            Cadence: Day +{profile.friendlyReminderDays} · Day +{profile.overdueReminderDays} · Day +
+            {profile.finalReminderDays}
+          </div>
+          {gmailConnectedEmail ? (
+            <div className="text-xs font-mono text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-3 py-2 rounded-lg">
+              Gmail Live: {gmailConnectedEmail}
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={gmailConnecting}
+              onClick={async () => {
+                setGmailError(null);
+                setGmailConnecting(true);
+                try {
+                  await onConnectGmail();
+                } catch (err) {
+                  setGmailError(
+                    err instanceof Error ? err.message : 'Unable to connect Google account.'
+                  );
+                } finally {
+                  setGmailConnecting(false);
+                }
+              }}
+              className="text-xs font-medium text-[#1C2942] bg-white hover:bg-slate-50 disabled:opacity-60 border border-slate-300 px-3 py-2 rounded-lg transition-colors"
+            >
+              {gmailConnecting ? 'Connecting Gmail...' : 'Connect Gmail for Live Send'}
+            </button>
+          )}
         </div>
       </div>
+
+      {gmailError && (
+        <div
+          role="alert"
+          className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700"
+        >
+          {gmailError}
+        </div>
+      )}
 
       {/* 3-Stage Cadence Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -215,7 +258,9 @@ export function RemindersScreen({
                       </div>
                     </div>
 
-                    <p className="text-xs text-slate-700 mt-2 font-medium">{rem.subject}</p>
+                    <p className="text-xs text-slate-700 mt-2 font-medium">
+                      {formatReminderText(rem.subject, rem.amount, currency)}
+                    </p>
 
                     <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
                       <div className="font-mono tabular-nums">
@@ -296,9 +341,11 @@ export function RemindersScreen({
             </div>
 
             <div className="space-y-2.5">
-              <div className="text-xs font-semibold text-[#1C2942]">{activeReminder.subject}</div>
+              <div className="text-xs font-semibold text-[#1C2942]">
+                {formatReminderText(activeReminder.subject, activeReminder.amount, currency)}
+              </div>
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-sm text-slate-700 leading-relaxed">
-                {activeReminder.previewBody}
+                {formatReminderText(activeReminder.previewBody, activeReminder.amount, currency)}
                 <div className="mt-4 pt-3 border-t border-slate-200/80 text-xs text-slate-500">
                   Best regards,
                   <br />

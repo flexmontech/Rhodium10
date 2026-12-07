@@ -9,7 +9,7 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #f3f6fb;
+    background-color: #edf1f6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

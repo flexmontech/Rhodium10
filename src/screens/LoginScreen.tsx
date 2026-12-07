@@ -18,10 +18,19 @@ import heroFounderImg from '../assets/images/hero_finance_founder_1796307892934.
 import teamReviewImg from '../assets/images/team_receivables_review_1796307893675.jpg';
 import ownerPaymentImg from '../assets/images/business_owner_payment_1796307893954.jpg';
 import controllerPortraitImg from '../assets/images/controller_client_portrait_1796307894113.jpg';
+import { GoogleSignInButton } from '../components/common/GoogleSignInButton';
+import { CurrencyCode } from '../types/domain';
+import { formatCurrency } from '../utils/formatters';
 
 interface LoginScreenProps {
   defaultEmail: string;
+  currency: CurrencyCode;
+  totalOverdue: number;
+  collectionRate: number;
+  avgDaysToPay: number;
+  peakMonthlyCollected: number;
   onLogin: (email: string) => void;
+  onGoogleLogin: () => Promise<void>;
 }
 
 interface EditorialPhotoProps {
@@ -56,13 +65,37 @@ function EditorialPhoto({ src, alt, className = '', fallbackLabel }: EditorialPh
   );
 }
 
-export function LoginScreen({ defaultEmail, onLogin }: LoginScreenProps) {
+export function LoginScreen({
+  defaultEmail,
+  currency,
+  totalOverdue,
+  collectionRate,
+  avgDaysToPay,
+  peakMonthlyCollected,
+  onLogin,
+  onGoogleLogin,
+}: LoginScreenProps) {
   const [email, setEmail] = useState(defaultEmail);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const passwordInputRef = useRef<HTMLInputElement | null>(null);
   const signInCardRef = useRef<HTMLDivElement | null>(null);
+
+  const handleGoogleClick = async () => {
+    setError(null);
+    setIsGoogleLoading(true);
+    try {
+      await onGoogleLogin();
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : 'Google sign-in was cancelled or could not complete.';
+      setError(msg);
+    } finally {
+      setIsGoogleLoading(false);
+    }
+  };
 
   const focusSignIn = () => {
     signInCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -82,9 +115,9 @@ export function LoginScreen({ defaultEmail, onLogin }: LoginScreenProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F3F6FB] text-slate-900 flex flex-col">
+    <div className="min-h-screen bg-[#EDF1F6] text-slate-900 flex flex-col">
       {/* Sticky Top Navigation Bar (3 clean zones, single-line links) */}
-      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-300/80">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-6">
           <a href="#overview" className="flex items-center gap-3 shrink-0 group">
             <img
@@ -144,7 +177,7 @@ export function LoginScreen({ defaultEmail, onLogin }: LoginScreenProps) {
         {/* HERO & WORKSPACE SIGN-IN SECTION */}
         <section
           id="overview"
-          className="border-b border-slate-200/80 bg-gradient-to-b from-white via-[#F7F9FD] to-[#F3F6FB]"
+          className="border-b border-slate-300/80 bg-gradient-to-b from-[#F5F8FC] via-[#EDF1F6] to-[#E6ECF3]"
         >
           <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-10 lg:py-14">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
@@ -199,23 +232,23 @@ export function LoginScreen({ defaultEmail, onLogin }: LoginScreenProps) {
                         Active Overdue Tracked
                       </p>
                       <p className="font-mono tabular-nums text-lg font-semibold text-[#1C2942] mt-0.5">
-                        $36,050.00
+                        {formatCurrency(totalOverdue, currency)}
                       </p>
                     </div>
                     <div className="py-3 sm:py-0 sm:px-4">
                       <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
-                        30-Day Recovery Rate
+                        Cycle Collection Rate
                       </p>
                       <p className="font-mono tabular-nums text-lg font-semibold text-teal-700 mt-0.5">
-                        94.2% Settled
+                        {collectionRate.toFixed(1)}% Collected
                       </p>
                     </div>
                     <div className="pt-3 sm:pt-0 sm:pl-4">
                       <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
-                        Median Client DSO
+                        Avg Client Settlement
                       </p>
                       <p className="font-mono tabular-nums text-lg font-semibold text-violet-700 mt-0.5">
-                        19 Days Avg
+                        {avgDaysToPay.toFixed(1)} Days Avg
                       </p>
                     </div>
                   </div>
@@ -336,7 +369,7 @@ export function LoginScreen({ defaultEmail, onLogin }: LoginScreenProps) {
                         </div>
                       </div>
 
-                      <div className="pt-1">
+                      <div className="pt-1 space-y-3">
                         <button
                           type="submit"
                           className="w-full h-11 inline-flex items-center justify-center gap-2 px-4 text-sm font-semibold text-white bg-[#1C2942] hover:bg-[#253759] active:bg-[#162035] rounded-lg transition-colors shadow-xs"
@@ -344,6 +377,24 @@ export function LoginScreen({ defaultEmail, onLogin }: LoginScreenProps) {
                           <span>Sign In</span>
                           <ArrowRight className="h-4 w-4 text-teal-300" aria-hidden="true" />
                         </button>
+
+                        <div className="relative flex items-center py-0.5">
+                          <div className="flex-grow border-t border-slate-200" />
+                          <span className="shrink mx-3 text-[11px] uppercase tracking-wider text-slate-400">
+                            or live Gmail testing
+                          </span>
+                          <div className="flex-grow border-t border-slate-200" />
+                        </div>
+
+                        <GoogleSignInButton
+                          label={
+                            isGoogleLoading
+                              ? 'Connecting Google Account...'
+                              : 'Sign in with Google'
+                          }
+                          disabled={isGoogleLoading}
+                          onClick={handleGoogleClick}
+                        />
                       </div>
                     </form>
 
@@ -365,14 +416,16 @@ export function LoginScreen({ defaultEmail, onLogin }: LoginScreenProps) {
                             className="h-4 w-4 text-teal-600 shrink-0 mt-0.5"
                             aria-hidden="true"
                           />
-                          <span>Pre-due, overdue, and final reminder templates per invoice</span>
+                          <span>Friendly, overdue, and final reminder templates per invoice</span>
                         </li>
                         <li className="flex items-start gap-2">
                           <CheckCircle2
                             className="h-4 w-4 text-teal-600 shrink-0 mt-0.5"
                             aria-hidden="true"
                           />
-                          <span>Customer payment behavior profiles &amp; Net 14–45 tracking</span>
+                          <span>
+                            Ready for Phase 2 sync with QuickBooks, Xero, Stripe, and company ERPs
+                          </span>
                         </li>
                       </ul>
                     </div>
@@ -389,7 +442,7 @@ export function LoginScreen({ defaultEmail, onLogin }: LoginScreenProps) {
         </section>
 
         {/* CAPABILITIES SHOWCASE WITH REAL-LIFE B2B PHOTOGRAPHY */}
-        <section id="capabilities" className="py-16 lg:py-20 bg-white border-b border-slate-200/80">
+        <section id="capabilities" className="py-16 lg:py-20 bg-[#EDF1F6] border-b border-slate-300/80">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-8 space-y-10">
             <div className="max-w-2xl space-y-2.5">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-teal-700">
@@ -407,7 +460,7 @@ export function LoginScreen({ defaultEmail, onLogin }: LoginScreenProps) {
             {/* Asymmetric Bento Grid with Photography */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               {/* Feature 01 (Wide) */}
-              <article className="lg:col-span-7 bg-[#F8FAFD] border border-slate-200/90 rounded-2xl overflow-hidden flex flex-col">
+              <article className="lg:col-span-7 bg-white border border-slate-200/90 rounded-2xl overflow-hidden flex flex-col shadow-xs">
                 <div className="aspect-[16/10] w-full overflow-hidden bg-slate-100 border-b border-slate-200/80">
                   <EditorialPhoto
                     src={teamReviewImg}
@@ -425,9 +478,9 @@ export function LoginScreen({ defaultEmail, onLogin }: LoginScreenProps) {
                       Polite nudges early. Clear escalation when invoices age.
                     </h3>
                     <p className="text-sm text-slate-600 leading-relaxed">
-                      Match follow-up tone to each stage of the payment cycle: friendly pre-due
-                      check-ins, Day +7 overdue reminders with PO attachments, and firm Day +21
-                      final notices logged directly against the invoice timeline.
+                      Match follow-up tone to each stage of the payment cycle: courteous Day +3
+                      friendly check-ins, Day +7 overdue reminders with PO references, and firm Day
+                      +21 final notices logged directly against the invoice timeline.
                     </p>
                   </div>
                   <div className="pt-4 border-t border-slate-200/80 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500">
@@ -444,7 +497,7 @@ export function LoginScreen({ defaultEmail, onLogin }: LoginScreenProps) {
               </article>
 
               {/* Feature 02 (Tall / Companion) */}
-              <article className="lg:col-span-5 bg-[#F8FAFD] border border-slate-200/90 rounded-2xl overflow-hidden flex flex-col">
+              <article className="lg:col-span-5 bg-white border border-slate-200/90 rounded-2xl overflow-hidden flex flex-col shadow-xs">
                 <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100 border-b border-slate-200/80">
                   <EditorialPhoto
                     src={ownerPaymentImg}
@@ -589,9 +642,9 @@ export function LoginScreen({ defaultEmail, onLogin }: LoginScreenProps) {
         </section>
 
         {/* CLIENT PROOF & METRICS SECTION */}
-        <section id="proof" className="py-16 lg:py-20 bg-[#F3F6FB]">
+        <section id="proof" className="py-16 lg:py-20 bg-[#EDF1F6]">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-8">
-            <div className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+            <div className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-xs">
               {/* Portrait Column */}
               <div className="lg:col-span-5 aspect-square lg:aspect-auto bg-slate-100 border-b lg:border-b-0 lg:border-r border-slate-200/80 overflow-hidden">
                 <EditorialPhoto
@@ -639,7 +692,7 @@ export function LoginScreen({ defaultEmail, onLogin }: LoginScreenProps) {
                   </div>
                   <div>
                     <p className="font-mono tabular-nums text-2xl font-bold text-violet-700">
-                      $61,200
+                      {formatCurrency(peakMonthlyCollected, currency, { decimals: 0 })}
                     </p>
                     <p className="text-xs text-slate-500 mt-1">
                       Peak monthly receivables recovered in one studio ledger
@@ -652,9 +705,9 @@ export function LoginScreen({ defaultEmail, onLogin }: LoginScreenProps) {
         </section>
 
         {/* BOTTOM CONVERSION CALLOUT */}
-        <section className="pb-16 bg-[#F3F6FB]">
+        <section className="pb-16 bg-[#EDF1F6]">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-8">
-            <div className="bg-white border border-slate-200/90 rounded-2xl px-7 py-8 sm:px-10 sm:py-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="bg-white border border-slate-200/90 rounded-2xl px-7 py-8 sm:px-10 sm:py-10 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xs">
               <div className="space-y-1.5 max-w-xl">
                 <h2 className="font-display text-xl sm:text-2xl font-bold text-[#1C2942]">
                   Ready to review unpaid invoices and overdue follow-ups?
@@ -678,7 +731,7 @@ export function LoginScreen({ defaultEmail, onLogin }: LoginScreenProps) {
       </main>
 
       {/* Quiet Footer */}
-      <footer className="bg-white border-t border-slate-200/80 py-6">
+      <footer className="bg-white border-t border-slate-300/80 py-6">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div className="flex items-center gap-2.5">
             <img

@@ -1,8 +1,9 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { REFERENCE_TODAY } from '../../data/seedData';
 import { CreateInvoiceInput } from '../../services/receivablesStore';
 import { CurrencyCode, Customer } from '../../types/domain';
+import { addDaysToIso, getPaymentTermsDays } from '../../utils/formatters';
 
 interface NewInvoiceModalProps {
   open: boolean;
@@ -19,15 +20,46 @@ export function NewInvoiceModal({
   onClose,
   onCreate,
 }: NewInvoiceModalProps) {
-  const [customerId, setCustomerId] = useState(customers[0]?.id ?? '');
+  const defaultCustomer = customers[0];
+  const initialDue = addDaysToIso(
+    REFERENCE_TODAY,
+    defaultCustomer ? getPaymentTermsDays(defaultCustomer.paymentTerms) : 30
+  );
+
+  const [customerId, setCustomerId] = useState(defaultCustomer?.id ?? '');
   const [reference, setReference] = useState('');
   const [description, setDescription] = useState('');
   const [amountStr, setAmountStr] = useState('4500');
   const [issueDate, setIssueDate] = useState(REFERENCE_TODAY);
-  const [dueDate, setDueDate] = useState('2026-12-29');
+  const [dueDate, setDueDate] = useState(initialDue);
+  const [dueDateManuallyEdited, setDueDateManuallyEdited] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!open || dueDateManuallyEdited) return;
+    const selected = customers.find((c) => c.id === customerId);
+    const termDays = selected ? getPaymentTermsDays(selected.paymentTerms) : 30;
+    setDueDate(addDaysToIso(issueDate, termDays));
+  }, [open, customerId, issueDate, customers, dueDateManuallyEdited]);
+
   if (!open) return null;
+
+  const handleCustomerChange = (nextCustomerId: string) => {
+    setCustomerId(nextCustomerId);
+    setDueDateManuallyEdited(false);
+    const selected = customers.find((c) => c.id === nextCustomerId);
+    const termDays = selected ? getPaymentTermsDays(selected.paymentTerms) : 30;
+    setDueDate(addDaysToIso(issueDate, termDays));
+  };
+
+  const handleIssueDateChange = (nextIssueDate: string) => {
+    setIssueDate(nextIssueDate);
+    if (!dueDateManuallyEdited) {
+      const selected = customers.find((c) => c.id === customerId);
+      const termDays = selected ? getPaymentTermsDays(selected.paymentTerms) : 30;
+      setDueDate(addDaysToIso(nextIssueDate, termDays));
+    }
+  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -54,15 +86,30 @@ export function NewInvoiceModal({
       dueDate,
     });
 
+    const resetCustomer = customers[0];
+    setCustomerId(resetCustomer?.id ?? '');
     setReference('');
     setDescription('');
     setAmountStr('4500');
+    setIssueDate(REFERENCE_TODAY);
+    setDueDate(
+      addDaysToIso(
+        REFERENCE_TODAY,
+        resetCustomer ? getPaymentTermsDays(resetCustomer.paymentTerms) : 30
+      )
+    );
+    setDueDateManuallyEdited(false);
     setError(null);
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Create new invoice">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Create new invoice"
+    >
       <div
         className="fixed inset-0 bg-slate-950/45 backdrop-blur-[1px]"
         onClick={onClose}
@@ -72,7 +119,7 @@ export function NewInvoiceModal({
       <div className="relative z-10 w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Create Invoice</h2>
+            <h2 className="text-base font-semibold text-[#1C2942]">Create Invoice</h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Issue a new receivable record in {currency}
             </p>
@@ -89,7 +136,7 @@ export function NewInvoiceModal({
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
-            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+            <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">
               {error}
             </div>
           )}
@@ -101,8 +148,8 @@ export function NewInvoiceModal({
             <select
               id="new-inv-customer"
               value={customerId}
-              onChange={(e) => setCustomerId(e.target.value)}
-              className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+              onChange={(e) => handleCustomerChange(e.target.value)}
+              className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
             >
               {customers.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -122,7 +169,7 @@ export function NewInvoiceModal({
               value={reference}
               onChange={(e) => setReference(e.target.value)}
               placeholder="e.g. Q4 Infrastructure Audit"
-              className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+              className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
             />
           </div>
 
@@ -136,7 +183,7 @@ export function NewInvoiceModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="e.g. Architecture review & milestone delivery"
-              className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+              className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
             />
           </div>
 
@@ -152,7 +199,7 @@ export function NewInvoiceModal({
                 step="0.01"
                 value={amountStr}
                 onChange={(e) => setAmountStr(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+                className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
               />
             </div>
             <div>
@@ -163,8 +210,8 @@ export function NewInvoiceModal({
                 id="new-inv-issue"
                 type="date"
                 value={issueDate}
-                onChange={(e) => setIssueDate(e.target.value)}
-                className="w-full h-10 px-2.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+                onChange={(e) => handleIssueDateChange(e.target.value)}
+                className="w-full h-10 px-2.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
               />
             </div>
             <div>
@@ -175,8 +222,11 @@ export function NewInvoiceModal({
                 id="new-inv-due"
                 type="date"
                 value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-                className="w-full h-10 px-2.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+                onChange={(e) => {
+                  setDueDate(e.target.value);
+                  setDueDateManuallyEdited(true);
+                }}
+                className="w-full h-10 px-2.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
               />
             </div>
           </div>

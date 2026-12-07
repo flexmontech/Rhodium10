@@ -101,7 +101,7 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
       city: 'Toronto, ON',
       paymentTerms: 'Net 30',
       averageDaysToPay: 27,
-      notes: 'Always settles within 3 days of receiving friendly pre-due reminder.',
+      notes: 'Always settles within 3 days of receiving friendly Day +3 reminder.',
       createdAt: '2025-07-08',
     },
     {
@@ -410,9 +410,9 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
       tone: 'friendly',
       followUpStatus: 'scheduled',
       scheduledOrSentDate: '2026-12-05',
-      subject: 'Upcoming / Gentle Check-in: INV-2026-1052 ($8,200.00)',
+      subject: 'Friendly Check-in: Invoice INV-2026-1052 ($8,200.00) — Day +3',
       previewBody:
-        'Hi Hannah, a friendly reminder regarding invoice INV-2026-1052 ($8,200.00) for Studio Portfolio & CAD Viewer. Thank you as always for your prompt partnership.',
+        'Hi Hannah, a friendly check-in regarding invoice INV-2026-1052 ($8,200.00) for Studio Portfolio & CAD Viewer, which is scheduled for a Day +3 follow-up after its 02 Dec 2026 due date. Thank you as always for your prompt partnership.',
       recipientEmail: 'hannah@kestrelarch.com',
       channel: 'Email',
     },
@@ -456,7 +456,7 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
       id: 'act_03',
       type: 'marked_overdue',
       title: 'INV-2026-1051 crossed due date threshold',
-      detail: 'Crestline Media · 7 days past Net 14 terms',
+      detail: 'Crestline Media · Past Net 14 due date (22 Nov 2026)',
       amount: 4600,
       timestamp: '2026-11-23 08:00',
       invoiceId: 'inv_1051',
@@ -501,6 +501,6 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
     { monthKey: '2026-08', label: 'Aug', collected: 57400, outstanding: 15800, overdue: 6400 },
     { monthKey: '2026-09', label: 'Sep', collected: 61200, outstanding: 18900, overdue: 8100 },
     { monthKey: '2026-10', label: 'Oct', collected: 58400, outstanding: 21400, overdue: 9600 },
-    { monthKey: '2026-11', label: 'Nov', collected: 50200, outstanding: 31750, overdue: 36050 },
+    { monthKey: '2026-11', label: 'Nov', collected: 63700, outstanding: 31750, overdue: 36050 },
   ],
 };

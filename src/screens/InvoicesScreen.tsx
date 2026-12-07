@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpDown, Check, Mail, Search } from 'lucide-react';
+import { ArrowUpDown, Check, Download, Mail, Search } from 'lucide-react';
 import { InvoiceStatusText } from '../components/common/StatusText';
 import { REFERENCE_TODAY } from '../data/seedData';
 import {
@@ -91,6 +91,47 @@ export function InvoicesScreen({
     }
   };
 
+  const handleExportCsv = () => {
+    const escapeCsv = (value: string) => `"${value.replace(/"/g, '""')}"`;
+    const headers = [
+      'Invoice Number',
+      'Customer',
+      'Reference',
+      'Issue Date',
+      'Due Date',
+      'Paid Date',
+      'Currency',
+      'Amount',
+      'Status',
+    ];
+    const rows = filteredInvoices.map((inv) => {
+      const customerName = customerMap.get(inv.customerId)?.businessName ?? 'Customer';
+      return [
+        inv.invoiceNumber,
+        customerName,
+        inv.reference,
+        inv.issueDate,
+        inv.dueDate,
+        inv.paidDate ?? '',
+        currency,
+        inv.amount.toFixed(2),
+        inv.status,
+      ]
+        .map((cell) => escapeCsv(String(cell)))
+        .join(',');
+    });
+    const csvContent = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `rhodium10-invoices-${statusFilter}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -101,11 +142,22 @@ export function InvoicesScreen({
             Track issued invoices, monitor overdue accounts, and settle outstanding balances.
           </p>
         </div>
-        <div className="text-xs text-slate-600 font-mono tabular-nums bg-white px-3.5 py-2 rounded-lg border border-slate-200/90 shadow-2xs self-start sm:self-auto">
-          Showing {filteredInvoices.length} {filteredInvoices.length === 1 ? 'record' : 'records'} ·{' '}
-          <span className="font-semibold text-[#1C2942]">
-            {formatCurrency(filteredTotal, currency)}
-          </span>
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          <div className="text-xs text-slate-600 font-mono tabular-nums bg-white px-3.5 py-2 rounded-lg border border-slate-200/90 shadow-2xs">
+            Showing {filteredInvoices.length} {filteredInvoices.length === 1 ? 'record' : 'records'} ·{' '}
+            <span className="font-semibold text-[#1C2942]">
+              {formatCurrency(filteredTotal, currency)}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={filteredInvoices.length === 0}
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#1C2942] bg-white border border-slate-200/90 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-2xs transition-colors whitespace-nowrap"
+          >
+            <Download className="h-3.5 w-3.5 text-teal-600" aria-hidden="true" />
+            <span>Export CSV</span>
+          </button>
         </div>
       </div>
 

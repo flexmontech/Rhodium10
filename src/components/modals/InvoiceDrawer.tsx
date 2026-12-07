@@ -9,7 +9,12 @@ import {
   ReminderEvent,
   ReminderTone,
 } from '../../types/domain';
-import { formatCurrency, formatDate, formatDueVariance } from '../../utils/formatters';
+import {
+  formatCurrency,
+  formatDate,
+  formatDueVariance,
+  formatReminderText,
+} from '../../utils/formatters';
 import { InvoiceStatusText, ReminderFollowUpText, ReminderToneText } from '../common/StatusText';
 
 interface InvoiceDrawerProps {
@@ -85,7 +90,7 @@ export function InvoiceDrawer({
               <div
                 className={`text-xs mt-1 font-medium ${
                   invoice.status === 'overdue'
-                    ? 'text-red-600'
+                    ? 'text-rose-600'
                     : invoice.status === 'paid'
                       ? 'text-emerald-700'
                       : 'text-slate-500'
@@ -175,7 +180,9 @@ export function InvoiceDrawer({
                       <ReminderToneText tone={rem.tone} />
                       <ReminderFollowUpText status={rem.followUpStatus} />
                     </div>
-                    <div className="text-xs font-medium text-slate-900">{rem.subject}</div>
+                    <div className="text-xs font-medium text-slate-900">
+                      {formatReminderText(rem.subject, rem.amount, currency)}
+                    </div>
                     <div className="text-[11px] text-slate-500 font-mono tabular-nums">
                       {formatDate(rem.scheduledOrSentDate, dateFormat)} · {rem.recipientEmail}
                     </div>

@@ -19,7 +19,7 @@ export function TopBar({ activeView, onOpenMobileMenu, onOpenNewInvoice }: TopBa
   const meta = VIEW_LABELS[activeView];
 
   return (
-    <header className="h-16 bg-white/95 backdrop-blur-xs border-b border-slate-200/90 px-4 sm:px-8 flex items-center justify-between gap-8 sticky top-0 z-30">
+    <header className="h-16 bg-white/95 backdrop-blur-xs border-b border-slate-300/80 px-4 sm:px-8 flex items-center justify-between gap-8 sticky top-0 z-30">
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"

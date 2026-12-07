@@ -203,135 +203,156 @@ export function useReceivablesWorkspace() {
     });
   }, []);
 
-  const createInvoice = useCallback((input: CreateInvoiceInput): Invoice => {
-    const nextNum = 1056 + Math.floor(Math.random() * 400);
-    const id = `inv_${Date.now()}`;
-    const invoiceNumber = `INV-2026-${nextNum}`;
-    const isOverdue = input.dueDate < REFERENCE_TODAY;
-    const status: InvoiceStatus = isOverdue ? 'overdue' : 'pending';
+  const createInvoice = useCallback(
+    (input: CreateInvoiceInput): Invoice => {
+      const highestSuffix = state.invoices.reduce((max, inv) => {
+        const match = inv.invoiceNumber.match(/(\d+)$/);
+        const parsed = match ? Number(match[1]) : 0;
+        return Number.isFinite(parsed) && parsed > max ? parsed : max;
+      }, 1055);
+      const nextNum = highestSuffix + 1;
+      const id = `inv_${Date.now()}`;
+      const invoiceNumber = `INV-2026-${nextNum}`;
+      const isOverdue = input.dueDate < REFERENCE_TODAY;
+      const status: InvoiceStatus = isOverdue ? 'overdue' : 'pending';
 
-    const newInvoice: Invoice = {
-      id,
-      invoiceNumber,
-      customerId: input.customerId,
-      reference: input.reference.trim() || 'Consulting Services',
-      issueDate: input.issueDate,
-      dueDate: input.dueDate,
-      amount: input.amount,
-      status,
-      lineItems: [
-        {
-          id: `li_${Date.now()}`,
-          description: input.description.trim() || input.reference.trim() || 'Professional Services',
-          quantity: 1,
-          unitPrice: input.amount,
-        },
-      ],
-    };
-
-    setState((prev) => {
-      const customer = prev.customers.find((c) => c.id === input.customerId);
-      const newActivity: ActivityEvent = {
-        id: `act_${Date.now()}`,
-        type: 'invoice_issued',
-        title: `Issued ${invoiceNumber} to ${customer?.businessName ?? 'Customer'}`,
-        detail: `${newInvoice.reference} · Due ${input.dueDate}`,
+      const newInvoice: Invoice = {
+        id,
+        invoiceNumber,
+        customerId: input.customerId,
+        reference: input.reference.trim() || 'Consulting Services',
+        issueDate: input.issueDate,
+        dueDate: input.dueDate,
         amount: input.amount,
-        timestamp: `${REFERENCE_TODAY} 10:45`,
-        invoiceId: id,
+        status,
+        lineItems: [
+          {
+            id: `li_${Date.now()}`,
+            description: input.description.trim() || input.reference.trim() || 'Professional Services',
+            quantity: 1,
+            unitPrice: input.amount,
+          },
+        ],
       };
 
-      return {
-        ...prev,
-        invoices: [newInvoice, ...prev.invoices],
-        activities: [newActivity, ...prev.activities].slice(0, 20),
-      };
-    });
-
-    return newInvoice;
-  }, []);
-
-  const sendReminder = useCallback((invoiceId: string, tone: ReminderTone, existingReminderId?: string) => {
-    setState((prev) => {
-      const invoice = prev.invoices.find((i) => i.id === invoiceId);
-      if (!invoice) return prev;
-      const customer = prev.customers.find((c) => c.id === invoice.customerId);
-      if (!customer) return prev;
-
-      const formattedAmt = formatCurrency(invoice.amount, prev.profile.currency);
-      const toneSubjectMap: Record<ReminderTone, string> = {
-        friendly: `Gentle Reminder: Invoice ${invoice.invoiceNumber} (${formattedAmt})`,
-        overdue: `Overdue Follow-up: Invoice ${invoice.invoiceNumber} (${formattedAmt})`,
-        final: `Final Notice: Invoice ${invoice.invoiceNumber} (${formattedAmt})`,
-      };
-
-      const toneBodyMap: Record<ReminderTone, string> = {
-        friendly: `Hi ${customer.contactName.split(' ')[0]}, hope you're well. Just a quick reminder regarding ${invoice.invoiceNumber} for ${formattedAmt} (${invoice.reference}). Please let us know if you need another copy.`,
-        overdue: `Hi ${customer.contactName.split(' ')[0]}, following up on ${invoice.invoiceNumber} (${formattedAmt}), which is now past its due date. Could you confirm when settlement is scheduled in your AP run?`,
-        final: `Hi ${customer.contactName.split(' ')[0]}, this is a final notice for overdue invoice ${invoice.invoiceNumber} (${formattedAmt}). Please confirm payment dispatch by end of week so we can keep your account current.`,
-      };
-
-      let updatedReminders: ReminderEvent[];
-      if (existingReminderId) {
-        updatedReminders = prev.reminders.map((rem) =>
-          rem.id === existingReminderId
-            ? {
-                ...rem,
-                tone,
-                followUpStatus: 'sent',
-                scheduledOrSentDate: REFERENCE_TODAY,
-                subject: toneSubjectMap[tone],
-                previewBody: toneBodyMap[tone],
-              }
-            : rem
-        );
-      } else {
-        const newReminder: ReminderEvent = {
-          id: `rem_${Date.now()}`,
-          invoiceId: invoice.id,
-          invoiceNumber: invoice.invoiceNumber,
-          customerId: customer.id,
-          customerName: customer.businessName,
-          amount: invoice.amount,
-          tone,
-          followUpStatus: 'sent',
-          scheduledOrSentDate: REFERENCE_TODAY,
-          subject: toneSubjectMap[tone],
-          previewBody: toneBodyMap[tone],
-          recipientEmail: customer.email,
-          channel: 'Email',
+      setState((prev) => {
+        const customer = prev.customers.find((c) => c.id === input.customerId);
+        const newActivity: ActivityEvent = {
+          id: `act_${Date.now()}`,
+          type: 'invoice_issued',
+          title: `Issued ${invoiceNumber} to ${customer?.businessName ?? 'Customer'}`,
+          detail: `${newInvoice.reference} · Due ${input.dueDate}`,
+          amount: input.amount,
+          timestamp: `${REFERENCE_TODAY} 10:45`,
+          invoiceId: id,
         };
-        updatedReminders = [newReminder, ...prev.reminders];
-      }
 
-      const updatedInvoices = prev.invoices.map((inv) =>
-        inv.id === invoice.id
-          ? {
-              ...inv,
-              lastReminderAt: REFERENCE_TODAY,
-              lastReminderTone: tone,
-            }
-          : inv
-      );
+        return {
+          ...prev,
+          invoices: [newInvoice, ...prev.invoices],
+          activities: [newActivity, ...prev.activities].slice(0, 20),
+        };
+      });
 
-      const newActivity: ActivityEvent = {
-        id: `act_${Date.now()}`,
-        type: 'reminder_sent',
-        title: `${tone.charAt(0).toUpperCase() + tone.slice(1)} reminder sent to ${customer.businessName}`,
-        detail: `${invoice.invoiceNumber} · Sent to ${customer.email}`,
-        amount: invoice.amount,
-        timestamp: `${REFERENCE_TODAY} 11:02`,
-        invoiceId: invoice.id,
-      };
+      return newInvoice;
+    },
+    [state.invoices]
+  );
 
-      return {
-        ...prev,
-        invoices: updatedInvoices,
-        reminders: updatedReminders,
-        activities: [newActivity, ...prev.activities].slice(0, 20),
-      };
-    });
-  }, []);
+  const sendReminder = useCallback(
+    (
+      invoiceId: string,
+      tone: ReminderTone,
+      existingReminderId?: string,
+      overrides?: { recipientEmail?: string; subject?: string; previewBody?: string }
+    ) => {
+      setState((prev) => {
+        const invoice = prev.invoices.find((i) => i.id === invoiceId);
+        if (!invoice) return prev;
+        const customer = prev.customers.find((c) => c.id === invoice.customerId);
+        if (!customer) return prev;
+
+        const formattedAmt = formatCurrency(invoice.amount, prev.profile.currency);
+        const toneSubjectMap: Record<ReminderTone, string> = {
+          friendly: `Gentle Reminder: Invoice ${invoice.invoiceNumber} (${formattedAmt})`,
+          overdue: `Overdue Follow-up: Invoice ${invoice.invoiceNumber} (${formattedAmt})`,
+          final: `Final Notice: Invoice ${invoice.invoiceNumber} (${formattedAmt})`,
+        };
+
+        const toneBodyMap: Record<ReminderTone, string> = {
+          friendly: `Hi ${customer.contactName.split(' ')[0]}, hope you're well. Just a quick reminder regarding ${invoice.invoiceNumber} for ${formattedAmt} (${invoice.reference}). Please let us know if you need another copy.`,
+          overdue: `Hi ${customer.contactName.split(' ')[0]}, following up on ${invoice.invoiceNumber} (${formattedAmt}), which is now past its due date. Could you confirm when settlement is scheduled in your AP run?`,
+          final: `Hi ${customer.contactName.split(' ')[0]}, this is a final notice for overdue invoice ${invoice.invoiceNumber} (${formattedAmt}). Please confirm payment dispatch by end of week so we can keep your account current.`,
+        };
+
+        const finalRecipient = overrides?.recipientEmail?.trim() || customer.email;
+        const finalSubject = overrides?.subject?.trim() || toneSubjectMap[tone];
+        const finalBody = overrides?.previewBody?.trim() || toneBodyMap[tone];
+
+        let updatedReminders: ReminderEvent[];
+        if (existingReminderId) {
+          updatedReminders = prev.reminders.map((rem) =>
+            rem.id === existingReminderId
+              ? {
+                  ...rem,
+                  tone,
+                  followUpStatus: 'sent',
+                  scheduledOrSentDate: REFERENCE_TODAY,
+                  subject: finalSubject,
+                  previewBody: finalBody,
+                  recipientEmail: finalRecipient,
+                }
+              : rem
+          );
+        } else {
+          const newReminder: ReminderEvent = {
+            id: `rem_${Date.now()}`,
+            invoiceId: invoice.id,
+            invoiceNumber: invoice.invoiceNumber,
+            customerId: customer.id,
+            customerName: customer.businessName,
+            amount: invoice.amount,
+            tone,
+            followUpStatus: 'sent',
+            scheduledOrSentDate: REFERENCE_TODAY,
+            subject: finalSubject,
+            previewBody: finalBody,
+            recipientEmail: finalRecipient,
+            channel: 'Email',
+          };
+          updatedReminders = [newReminder, ...prev.reminders];
+        }
+
+        const updatedInvoices = prev.invoices.map((inv) =>
+          inv.id === invoice.id
+            ? {
+                ...inv,
+                lastReminderAt: REFERENCE_TODAY,
+                lastReminderTone: tone,
+              }
+            : inv
+        );
+
+        const newActivity: ActivityEvent = {
+          id: `act_${Date.now()}`,
+          type: 'reminder_sent',
+          title: `${tone.charAt(0).toUpperCase() + tone.slice(1)} reminder sent to ${customer.businessName}`,
+          detail: `${invoice.invoiceNumber} · Sent to ${finalRecipient}`,
+          amount: invoice.amount,
+          timestamp: `${REFERENCE_TODAY} 11:02`,
+          invoiceId: invoice.id,
+        };
+
+        return {
+          ...prev,
+          invoices: updatedInvoices,
+          reminders: updatedReminders,
+          activities: [newActivity, ...prev.activities].slice(0, 20),
+        };
+      });
+    },
+    []
+  );
 
   const updateProfile = useCallback((updates: Partial<BusinessProfile>) => {
     setState((prev) => ({
