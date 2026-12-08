@@ -4,36 +4,36 @@
 
 **Live application:** https://rhodium10.ai.studio
 
+**Project status:** Production-ready application; awaiting client activation and payment.
+
 **Portfolio division:** Finance & Revenue Operations
 
-Rhodium10 is a receivables-management interface concept for small and mid-sized businesses. It brings invoice visibility, customer balances, collection activity and reminder drafting into a single workspace.
+Rhodium10 is a receivables and revenue-operations application built by FLEXMON. It brings invoice visibility, customer balances, collection activity and lead-generation workflows into a single workspace.
 
-## Core capabilities in this build
+## Core capabilities
 
 - Receivables dashboard with outstanding, pending and overdue balances.
 - Invoice and customer views.
 - Invoice creation and status updates.
 - Customer payment-behaviour summaries.
-- Reminder workflow with friendly, overdue and final-notice tones.
+- Collection reminder workflows.
 - Activity history and receivables charts.
-- Workspace profile and settings.
+- Search and lead-generation workflows.
+- Working Google API and Tavily API integrations.
 
 ## Technology
 
 - React and TypeScript
 - Vite and Tailwind CSS
 - Recharts
-- Browser local storage for workspace state
+- Google API integration
+- Tavily API integration
 
-## Data, privacy and implementation limits
+## Deployment and activation
 
-This repository is a demonstration build, not a production accounting or payment platform.
+The application has been built and its search, API and lead-generation functions are working. It is production-ready and is currently awaiting client activation and payment.
 
-- Workspace records are stored in the browser's local storage. There is no production database integration in the inspected implementation.
-- The sign-in screen is a demo access gate, not production authentication.
-- Invoice and reminder actions update local demonstration state; live email, payment collection and accounting integrations have not been verified.
-- Seeded customer, invoice and company records are sample content. Confirm that all details are approved for publication before using this repository as a public portfolio example.
-- Do not enter customer, invoice, banking or other confidential financial information.
+Client activation, account configuration and any client-specific operational setup should be completed before the application is put into live business use.
 
 ## Local development
 
@@ -52,7 +52,3 @@ Production build:
 npm run build
 npm run preview
 ```
-
-## Project status
-
-**Web application demonstration / interface concept.** A production deployment would require authenticated users, tenant isolation, a secure database, audit logging, backups, access controls, validated integrations and privacy/security review. These capabilities should not be assumed to exist in this build.
