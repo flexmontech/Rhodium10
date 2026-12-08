@@ -2,6 +2,8 @@
 
 # Rhodium10 — Receivables Intelligence Workspace
 
+**Live application:** https://rhodium10.ai.studio
+
 **Portfolio division:** Finance & Revenue Operations
 
 Rhodium10 is a receivables-management interface concept for small and mid-sized businesses. It brings invoice visibility, customer balances, collection activity and reminder drafting into a single workspace.
