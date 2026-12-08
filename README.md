@@ -1,10 +1,12 @@
-# RHODIUM10 — Receivables Intelligence Workspace
+@Flexmon Intellectual Property © FLEXMON LLC. All rights reserved. Proprietary work. Do not copy without prior written permission or signed contract.
 
-RHODIUM10 is a receivables-management interface concept for small and mid-sized businesses. It brings invoice visibility, customer balances, collection activity and reminder drafting into a single workspace.
+# Rhodium10 — Receivables Intelligence Workspace
 
-**Built by FLEXMON LLC.**
+**Portfolio division:** Finance & Revenue Operations
 
-## Product capabilities in this build
+Rhodium10 is a receivables-management interface concept for small and mid-sized businesses. It brings invoice visibility, customer balances, collection activity and reminder drafting into a single workspace.
+
+## Core capabilities in this build
 
 - Receivables dashboard with outstanding, pending and overdue balances.
 - Invoice and customer views.
@@ -17,10 +19,19 @@ RHODIUM10 is a receivables-management interface concept for small and mid-sized 
 ## Technology
 
 - React and TypeScript
-- Vite
-- Tailwind CSS
+- Vite and Tailwind CSS
 - Recharts
 - Browser local storage for workspace state
+
+## Data, privacy and implementation limits
+
+This repository is a demonstration build, not a production accounting or payment platform.
+
+- Workspace records are stored in the browser's local storage. There is no production database integration in the inspected implementation.
+- The sign-in screen is a demo access gate, not production authentication.
+- Invoice and reminder actions update local demonstration state; live email, payment collection and accounting integrations have not been verified.
+- Seeded customer, invoice and company records are sample content. Confirm that all details are approved for publication before using this repository as a public portfolio example.
+- Do not enter customer, invoice, banking or other confidential financial information.
 
 ## Local development
 
@@ -40,20 +51,6 @@ npm run build
 npm run preview
 ```
 
-## Current implementation limits
+## Project status
 
-This repository is a demo build as a production accounting or payment platform.
-
-- Workspace records are stored in the browser's local storage. There is no production database integration in the inspected implementation.
-- The sign-in screen is a demo access gate for user credentials.
-- Invoice and reminder actions update local demonstration state; no live email, payment collection or accounting platform integration was verified.
-- Seeded customer, invoice and company records are sample content. Confirm that all details are approved for publication before using this repository as a public portfolio example.
-- Do not enter customer, invoice, banking or other confidential financial information.
-
-## Roadmap boundary
-
-A production deployment would require authenticated users, tenant isolation, a secure database, audit logging, backups, access controls, validated integrations and privacy/security review. Those capabilities should not be assumed to exist in this MVP.
-
-## Intellectual property
-
-@Flexmon Intellectual Property © FLEXMON LLC. All rights reserved. Proprietary work. Do not copy without prior written permission or signed contract.
+**Web application demonstration / interface concept.** A production deployment would require authenticated users, tenant isolation, a secure database, audit logging, backups, access controls, validated integrations and privacy/security review. These capabilities should not be assumed to exist in this build.
