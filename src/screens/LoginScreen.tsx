@@ -19,6 +19,7 @@ import teamReviewImg from '../assets/images/team_receivables_review_179630789367
 import ownerPaymentImg from '../assets/images/business_owner_payment_1796307893954.jpg';
 import controllerPortraitImg from '../assets/images/controller_client_portrait_1796307894113.jpg';
 import { GoogleSignInButton } from '../components/common/GoogleSignInButton';
+import { AssistantWidget } from '../components/common/AssistantWidget';
 import { CurrencyCode } from '../types/domain';
 import { formatCurrency } from '../utils/formatters';
 
@@ -758,6 +759,22 @@ export function LoginScreen({
           </div>
         </div>
       </footer>
+
+      {/* Floating Public Assistant Widget for Guests */}
+      <AssistantWidget
+        onNavigateToInvoices={() => {
+          focusSignIn();
+        }}
+        onNavigateToReminders={() => {
+          focusSignIn();
+        }}
+        onNavigateToSettings={() => {
+          focusSignIn();
+        }}
+        onOpenNewInvoice={() => {
+          focusSignIn();
+        }}
+      />
     </div>
   );
 }
